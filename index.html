@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ไทยเลินนิ่ง เอไอ - กำลังโหลด...</title>
+
+    <link rel="icon" type="image/png" href="https://images.squarespace-cdn.com/content/v1/673410714ee671607fecdf8f/064eec7d-ebc2-4876-9d62-7940cefc0c75/Screenshot+2026-05-19+175157.png">
+    <link rel="apple-touch-icon" href="https://images.squarespace-cdn.com/content/v1/673410714ee671607fecdf8f/064eec7d-ebc2-4876-9d62-7940cefc0c75/Screenshot+2026-05-19+175157.png">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'ChulaCharasNew', 'Kanit', 'Noto Sans Thai', 'Segoe UI', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #d7f7f7; /* สีฟ้านมตามรูป */
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden; /* ป้องกันหน้าจอดิ้นหรือเลื่อนขึ้นลงบนมือถือ */
+        }
+
+        .container {
+            text-align: center;
+            width: 100%;
+            padding: 0 20px; /* เว้นระยะขอบจอฝั่งซ้าย-ขวาเวลากดดูในมือถือจอเล็ก */
+        }
+
+        /* 📱 ปรับขนาดรูปโลโก้ให้ยืดหยุ่นตามหน้าจอ */
+        .logo-container {
+            width: 200px;
+            height: 200px;
+            max-width: 45vw;  /* บนมือถือ รูปจะย่อลงไม่ให้ล้นจอ */
+            max-height: 45vw;
+            border-radius: 50%;
+            overflow: hidden;
+            margin: 0 auto 30px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .logo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        /* 📱 ปรับขนาดตัวอักษรให้พอดีกับทั้งคอมและมือถือ */
+        .status-text {
+            font-size: 28px;
+            color: #000000;
+            margin-bottom: 20px;
+            font-weight: normal;
+        }
+
+        /* 📱 ปรับขนาดแถบดาวน์โหลด (Progress Bar) */
+        .progress-bar-container {
+            width: 580px;      /* ขนาดความกว้างสูงสุดบนหน้าจอคอมพิวเตอร์ */
+            max-width: 85vw;   /* บนมือถือ แถบจะหดสั้นลงเหลือ 85% ของความกว้างจอโดยอัตโนมัติ */
+            height: 22px;      /* ความหนาของแถบ */
+            border: 2px solid #000000;
+            border-radius: 11px;
+            background-color: #ffffff;
+            overflow: hidden;
+            padding: 1px;
+            margin: 0 auto;
+        }
+
+        /* แถบโหลดสีชมพู */
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%; 
+            background-color: #f0b1cb; /* สีชมพูพาสเทลตามรูป */
+            border-radius: 9px;
+            transition: width 0.1s linear;
+        }
+
+        /* CSS สำหรับมือถือจอเล็กเป็นพิเศษ (เช่น iPhone SE) */
+        @media (max-width: 375px) {
+            .status-text {
+                font-size: 22px; /* ลดขนาดตัวอักษรลงเล็กน้อยเพื่อความสวยงาม */
+            }
+            .progress-bar-container {
+                height: 18px; /* ปรับแถบให้ผอมลงนิดหน่อยให้เข้ากับจอ */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="logo-container">
+            <img src="https://lh3.googleusercontent.com/571tbVOE5S9n62OszO8CDHDwdhfFd3AiN4UWEnBCkuj_WnDU7afPSTc7Q9_uVxPT8NKeUZ5RbsBS3xsj=w1686" alt="ไทยเลินนิ่ง เอไอ โลโก้">
+        </div>
+
+        <div class="status-text" id="statusText">กำลังโหลด0%</div>
+
+        <div class="progress-bar-container">
+            <div class="progress-bar-fill" id="progressBar"></div>
+        </div>
+    </div>
+
+    <script>
+        // 🔗 เปลี่ยนลิงก์ปลายทางที่คุณต้องการให้เด้งไปที่นี่
+        const TARGET_URL = "https://disornlaliw61-create.github.io/mug-/"; 
+        
+        // ⏱️ ความเร็วในการโหลด (40ms ต่อ 1% ใช้เวลาทั้งหมดประมาณ 6 วินาที)
+        const LOADING_SPEED = 30; 
+
+        const progressFill = document.getElementById('progressBar');
+        const statusText = document.getElementById('statusText');
+        
+        let progress = 0;
+
+        const interval = setInterval(() => {
+            progress++;
+            
+            progressFill.style.width = progress + '%';
+            statusText.innerText = `กำลังโหลด${progress}%`;
+
+            if (progress >= 100) {
+                clearInterval(interval); 
+                
+                // โหลดครบ 100% แล้ว หน่วงเวลา 0.4 วินาทีเพื่อให้เห็นแถบเต็ม แล้วลิงก์ไปเว็บเป้าหมาย
+                setTimeout(() => {
+                    window.location.href = TARGET_URL;
+                }, 400);
+            }
+        }, LOADING_SPEED);
+    </script>
+
+</body>
+</html>
